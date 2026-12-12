@@ -46,14 +46,27 @@ jobs:
             devsecops-demo:${{ github.sha }}
 
       - name: Validate Application Health
+        timeout-minutes: 1
         run: |
-          curl --fail --silent --show-error \
-            --retry 20 \
-            --retry-all-errors \
-            --retry-delay 3 \
-            --connect-timeout 5 \
-            --max-time 10 \
-            http://localhost:8080/actuator/health/readiness
+          for i in $(seq 1 15); do
+            if [ "$(docker inspect -f '{{.State.Running}}' devsecops-demo)" != "true" ]; then
+              echo "ERROR: Container has stopped"
+              docker logs devsecops-demo
+              exit 1
+            fi
+
+            if curl -fsS --max-time 2 http://127.0.0.1:8080/actuator/health/readiness; then
+              echo "Application is ready"
+              exit 0
+            fi
+
+            echo "Waiting for application ($i/15)..."
+            sleep 2
+          done
+
+          echo "ERROR: Application failed readiness check"
+          docker logs devsecops-demo
+          exit 1
 
       - name: Validate REST API
         run: |
