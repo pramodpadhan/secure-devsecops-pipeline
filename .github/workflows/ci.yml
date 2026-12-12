@@ -21,6 +21,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Java 21
         uses: actions/setup-java@v5
@@ -34,6 +35,21 @@ jobs:
 
       - name: Build and Test Application
         run: ./mvnw -B clean verify
+
+      - name: SonarQube Analysis and Quality Gate
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        timeout-minutes: 10
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          test -s target/site/jacoco/jacoco.xml
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            -Dsonar.organization=pramodpadhan \
+            -Dsonar.projectKey=pramodpadhan_secure-devsecops-pipeline \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=180
 
       - name: Build Docker Image
         run: docker build -t devsecops-demo:${{ github.sha }} .
