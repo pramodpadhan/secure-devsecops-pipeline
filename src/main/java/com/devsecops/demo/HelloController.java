@@ -7,7 +7,7 @@ import java.util.Map;
 @RestController
 public class HelloController {
 
-    @GetMapping("/")
+    @GetMapping("/api/info")
     public Map<String, String> home() {
         return Map.of(
             "application", "Secure DevSecOps Demo",

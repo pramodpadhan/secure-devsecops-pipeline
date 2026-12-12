@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure DevSecOps Pipeline</title>
+<style>
+  :root{
+    --bg:#070b14; --card:rgba(255,255,255,.04); --line:rgba(255,255,255,.09);
+    --text:#e6edf7; --muted:#8b98b0; --a:#38bdf8; --b:#a78bfa; --ok:#34d399; --warn:#fbbf24; --plan:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  /* animated background */
+  .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.35;z-index:0;animation:float 18s ease-in-out infinite}
+  .o1{width:480px;height:480px;background:#0ea5e9;top:-120px;left:-120px}
+  .o2{width:420px;height:420px;background:#8b5cf6;bottom:-120px;right:-100px;animation-delay:-6s}
+  .o3{width:300px;height:300px;background:#10b981;top:45%;left:55%;opacity:.18;animation-delay:-11s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(60px,40px) scale(1.1)}66%{transform:translate(-40px,70px) scale(.95)}}
+  .grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 75%)}
+  main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:56px 22px 80px}
+  /* reveal */
+  .rv{opacity:0;transform:translateY(24px);animation:rv .8s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rv{to{opacity:1;transform:none}}
+  .d1{animation-delay:.1s}.d2{animation-delay:.25s}.d3{animation-delay:.4s}.d4{animation-delay:.55s}.d5{animation-delay:.7s}
+  /* hero */
+  .pill{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);backdrop-filter:blur(10px);font-size:13px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 0 currentColor;color:var(--warn);animation:pulse 2s infinite}
+  .dot.up{background:var(--ok);color:var(--ok)} .dot.down{background:#f87171;color:#f87171}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;margin:22px 0 14px;font-weight:800;letter-spacing:-.03em}
+  .grad{background:linear-gradient(90deg,var(--a),var(--b),var(--ok),var(--a));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+  @keyframes shine{to{background-position:300% 0}}
+  .sub{color:var(--muted);font-size:1.1rem;max-width:640px;line-height:1.6}
+  .typing{margin-top:18px;font-family:ui-monospace,Consolas,monospace;color:var(--a);font-size:.95rem;min-height:1.4em}
+  .typing::after{content:"▍";animation:blink 1s steps(2) infinite;margin-left:2px}
+  @keyframes blink{50%{opacity:0}}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(12px);transition:transform .3s,border-color .3s,box-shadow .3s}
+  .card:hover{transform:translateY(-6px);border-color:rgba(56,189,248,.5);box-shadow:0 18px 40px -18px rgba(56,189,248,.4)}
+  .card small{color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+  .card b{display:block;margin-top:8px;font-size:1.15rem;word-break:break-word}
+  .card code{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+  h2{margin:64px 0 8px;font-size:1.5rem;letter-spacing:-.01em}
+  .hint{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+  /* pipeline */
+  .flow{display:flex;flex-wrap:wrap;gap:12px;position:relative}
+  .stage{flex:1 1 140px;min-width:140px;padding:16px;border-radius:14px;border:1px solid var(--line);background:var(--card);position:relative;overflow:hidden;transition:transform .3s}
+  .stage:hover{transform:translateY(-4px)}
+  .stage .n{font-size:11px;color:var(--muted)}
+  .stage .t{font-weight:700;margin:6px 0 10px}
+  .tag{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid}
+  .done{border-color:rgba(52,211,153,.4)} .done .tag{color:var(--ok);border-color:var(--ok)}
+  .wip{border-color:rgba(251,191,36,.5)} .wip .tag{color:var(--warn);border-color:var(--warn)}
+  .plan .tag{color:var(--plan);border-color:var(--plan)}
+  .wip::after,.done::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);animation:sweep 3.5s infinite}
+  .wip::after{animation-duration:2s}
+  @keyframes sweep{to{left:130%}}
+  /* tech */
+  .tech{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;transition:all .25s}
+  .chip:hover{background:linear-gradient(90deg,var(--a),var(--b));color:#06101e;border-color:transparent;transform:scale(1.06)}
+  /* endpoints */
+  .ep{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+  .ep a{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);text-decoration:none;font-family:ui-monospace,Consolas,monospace;font-size:14px;transition:all .25s}
+  .ep a:hover{border-color:var(--a);transform:translateX(6px)}
+  .ep a span{color:var(--a);transition:transform .25s}.ep a:hover span{transform:translateX(4px)}
+  footer{margin-top:70px;text-align:center;color:var(--muted);font-size:13px}
+  @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="grid"></div>
+<main>
+  <section class="rv">
+    <span class="pill"><span class="dot" id="dot"></span><span id="status">Checking application health…</span></span>
+    <h1>Secure <span class="grad">DevSecOps</span><br>Pipeline on Amazon EKS</h1>
+    <p class="sub">Automated CI/CD with security scanning, signed container images and GitOps-based Kubernetes deployment.</p>
+    <div class="typing" id="typing"></div>
+  </section>
+
+  <section class="cards rv d2">
+    <div class="card"><small>Application</small><b id="app">—</b><code>/actuator/info</code></div>
+    <div class="card"><small>Version</small><b id="ver">—</b><code>/actuator/info</code></div>
+    <div class="card"><small>Liveness</small><b id="live">—</b><code>/actuator/health/liveness</code></div>
+    <div class="card"><small>Readiness</small><b id="ready">—</b><code>/actuator/health/readiness</code></div>
+    <div class="card"><small>API response</small><b id="hello">—</b><code>/api/hello</code></div>
+    <div class="card"><small>Served by</small><b id="host">—</b><code>browser location</code></div>
+  </section>
+
+  <h2 class="rv d3">Pipeline progress</h2>
+  <p class="hint rv d3">Edit the <code>class</code> of each stage (done / wip / plan) as the project advances.</p>
+  <section class="flow rv d3">
+    <div class="stage done"><div class="n">01</div><div class="t">Spring Boot</div><span class="tag">Completed</span></div>
+    <div class="stage done"><div class="n">02</div><div class="t">Docker</div><span class="tag">Completed</span></div>
+    <div class="stage done"><div class="n">03</div><div class="t">GitHub Actions</div><span class="tag">Completed</span></div>
+    <div class="stage wip"><div class="n">04</div><div class="t">JaCoCo</div><span class="tag">In progress</span></div>
+    <div class="stage plan"><div class="n">05</div><div class="t">SonarQube</div><span class="tag">Planned</span></div>
+    <div class="stage plan"><div class="n">06</div><div class="t">Trivy</div><span class="tag">Planned</span></div>
+    <div class="stage plan"><div class="n">07</div><div class="t">Cosign</div><span class="tag">Planned</span></div>
+    <div class="stage plan"><div class="n">08</div><div class="t">Amazon ECR</div><span class="tag">Planned</span></div>
+    <div class="stage plan"><div class="n">09</div><div class="t">Amazon EKS</div><span class="tag">Planned</span></div>
+    <div class="stage plan"><div class="n">10</div><div class="t">Argo CD</div><span class="tag">Planned</span></div>
+  </section>
+
+  <h2 class="rv d4">Technology stack</h2>
+  <section class="tech rv d4">
+    <span class="chip">Java 21</span><span class="chip">Spring Boot</span><span class="chip">Maven</span>
+    <span class="chip">Docker</span><span class="chip">GitHub Actions</span><span class="chip">JaCoCo</span>
+    <span class="chip">SonarQube</span><span class="chip">Trivy</span><span class="chip">Cosign</span>
+    <span class="chip">AWS IAM · ECR · EKS</span><span class="chip">Kubernetes</span><span class="chip">Argo CD</span>
+  </section>
+
+  <h2 class="rv d5">Endpoints</h2>
+  <section class="ep rv d5">
+    <a href="/api/hello">/api/hello <span>→</span></a>
+    <a href="/api/info">/api/info <span>→</span></a>
+    <a href="/actuator/health">/actuator/health <span>→</span></a>
+    <a href="/actuator/health/liveness">/actuator/health/liveness <span>→</span></a>
+    <a href="/actuator/health/readiness">/actuator/health/readiness <span>→</span></a>
+    <a href="/actuator/prometheus">/actuator/prometheus <span>→</span></a>
+  </section>
+
+  <footer>Built by Pramod · Spring Boot · Containerized · Delivered through CI/CD</footer>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  $('host').textContent = location.host;
+
+  // typing effect
+  const lines = ["$ git push origin main","→ build · test · scan · sign · deploy","→ GitOps keeps the cluster in sync"];
+  let li = 0, ci = 0, del = false;
+  (function type(){
+    const s = lines[li];
+    $('typing').textContent = s.slice(0, ci);
+    if(!del && ci < s.length){ ci++; return setTimeout(type, 55); }
+    if(!del){ del = true; return setTimeout(type, 1400); }
+    if(ci > 0){ ci--; return setTimeout(type, 25); }
+    del = false; li = (li + 1) % lines.length; setTimeout(type, 300);
+  })();
+
+  async function j(url){ const r = await fetch(url); return r.json(); }
+  async function refresh(){
+    try{
+      const h = await j('/actuator/health');
+      const up = h.status === 'UP';
+      $('dot').className = 'dot ' + (up ? 'up' : 'down');
+      $('status').textContent = up ? 'Application healthy · UP' : 'Application status: ' + h.status;
+    }catch(e){
+      $('dot').className = 'dot down'; $('status').textContent = 'Application unreachable';
+    }
+    j('/actuator/info').then(i => { $('app').textContent = i.app?.name ?? '—'; $('ver').textContent = i.app?.version ?? '—'; }).catch(()=>{});
+    j('/actuator/health/liveness').then(x => $('live').textContent = x.status).catch(()=>{});
+    j('/actuator/health/readiness').then(x => $('ready').textContent = x.status).catch(()=>{});
+    j('/api/hello').then(x => $('hello').textContent = x.message).catch(()=>{});
+  }
+  refresh(); setInterval(refresh, 5000);
+</script>
+</body>
+</html>
