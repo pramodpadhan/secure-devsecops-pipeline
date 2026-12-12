@@ -48,10 +48,12 @@ jobs:
       - name: Validate Application Health
         run: |
           curl --fail --silent --show-error \
-            --retry 15 \
+            --retry 20 \
+            --retry-all-errors \
             --retry-delay 3 \
-            --retry-connrefused \
-            http://localhost:8080/actuator/health
+            --connect-timeout 5 \
+            --max-time 10 \
+            http://localhost:8080/actuator/health/readiness
 
       - name: Validate REST API
         run: |
